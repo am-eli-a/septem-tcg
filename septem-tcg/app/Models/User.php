@@ -67,12 +67,17 @@ class User extends Authenticatable implements PasskeyUser
 
     public function isMember(): bool
     {
-        return in_array($this->role, ['member', 'validator']);
+        return in_array($this->role, ['member', 'validator', 'dev']);
     }
 
     public function isValidator(): bool
     {
         return $this->role === 'validator';
+    }
+
+    public function isDev(): bool
+    {
+        return $this->role === 'dev';
     }
 
     public function nextBoosterAt(): ?\Carbon\CarbonInterface

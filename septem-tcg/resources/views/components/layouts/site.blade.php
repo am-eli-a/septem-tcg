@@ -6,6 +6,7 @@
     <title>{{ $title ?? 'Septem TCG' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap">
+    <link rel="icon" href="{{ asset('favicon.png') }}?v=2" type="image/png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-ink text-cream font-body flex flex-col min-h-screen">
@@ -33,14 +34,10 @@
             @endguest
 
             @auth
-                @if (auth()->user()->isMember())
                     <a href="{{ route('booster') }}">Booster</a>
                     <a href="{{ route('collection') }}">Ma collection</a>
                     <a href="{{ route('galerie') }}">Galerie</a>
-                @else
-                    <a href="{{ route('galerie') }}">Galerie</a>
-                    <a href="{{ route('pending') }}">Compte en attente</a>
-                @endif
+                    <a href="{{ route('profil') }}">Mon profil</a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
