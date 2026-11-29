@@ -9,5 +9,6 @@ return [
         'unique' => 1
     ],
     'size' => 5,
-    'cooldown_hours' => 5
+    'cooldown_hours' => 5,
+    'reroll_duplicates' => 1
 ];
