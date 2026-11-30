@@ -23,8 +23,9 @@ class ImportCards extends Command
             'ultimate' => 'unique',
         ];
 
-        $prefixOf = fn ($file) => mb_strtolower(
-            explode(' (', pathinfo($file, PATHINFO_FILENAME))[0]
+        $prefixOf = fn ($file) => \Normalizer::normalize(
+            mb_strtolower(explode(' (', pathinfo($file, PATHINFO_FILENAME))[0]),
+            \Normalizer::FORM_C
         );
 
         $order = array_keys($rarities);
@@ -48,7 +49,7 @@ class ImportCards extends Command
 
         foreach ($sources as $source) {
             $files = array_filter(
-                Storage::disk($source['disk'])->files($source['dir']),
+                Storage::disk($source['disk'])->allFiles($source['dir']),
                 fn ($file) => in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg', 'webp'])
                     && ! in_array($file, $known)
             );

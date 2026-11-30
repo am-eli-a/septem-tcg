@@ -2,7 +2,9 @@
 
 use App\Actions\OpenBooster;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ValidatorController;
 use App\Models\Card;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +26,7 @@ Route::middleware(['auth'])->group(function () {
                     ->where('user_cards.user_id', $user->id);
             })
             ->select('cards.*', 'user_cards.quantity')
-            ->orderBy('cards.number')
+            ->displayOrder()
             ->get();
 
         return view('collection', ['slots' => $slots]);
@@ -59,13 +61,12 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'validator'])->group(function () {
-    Route::get('validator/dashboard', function () {
-        return view('validation', []);
-    })->name('validator.dashboard');
+    Route::get('validator/dashboard', [ValidatorController::class, 'dashboard'])->name('validator.dashboard');
+    Route::post('validator/users/{user}/role', [ValidatorController::class, 'updateRole'])->name('validator.users.role');
 });
 
 Route::get('galerie', function () {
-    $cards = Card::visibleTo(auth()->user())->orderBy('number')->get();
+    $cards = Card::visibleTo(auth()->user())->displayOrder()->get();
     return view('galerie', ['cards' => $cards]);
 })->name('galerie');
 
