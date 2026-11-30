@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\OpenBooster;
+use App\Http\Controllers\AdventController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ValidatorController;
 use App\Models\Card;
@@ -8,19 +9,35 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
+// Cartes d'événements (Noël, etc.) pour la page Événements
+$eventsData = function (User $user): array {
+    if (! ($user->isMember() || $user->canValidate())) {
+        return ['events' => collect(), 'ownedIds' => []];
+    }
+
+    $cards = Card::whereNotNull('event')->orderBy('available_on')->orderBy('number')->get();
+    $ownedIds = $user->cards()
+        ->whereIn('cards.id', $cards->pluck('id'))
+        ->pluck('cards.id')
+        ->all();
+
+    return ['events' => $cards->groupBy('event'), 'ownedIds' => $ownedIds];
+};
+
 Route::get('/', function () {
     return view('welcome', [
         'cards' => Card::visibleTo(null)->inRandomOrder()->limit(4)->get(),
     ]);
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth'])->group(function () use ($eventsData) {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
     Route::get('collection', function () {
         $user = auth()->user();
 
-        $slots = Card::visibleTo($user)
+        $slots = Card::withoutEvent()
+            ->visibleTo($user)
             ->leftJoin('user_cards', function ($join) use ($user) {
                 $join->on('cards.id', '=', 'user_cards.card_id')
                     ->where('user_cards.user_id', $user->id);
@@ -51,6 +68,16 @@ Route::middleware(['auth'])->group(function () {
         ]);
     });
 
+    Route::get('evenements', function () use ($eventsData) {
+        $user = auth()->user();
+
+        abort_unless($user->isMember() || $user->canValidate(), 403);
+
+        return view('events', $eventsData($user));
+    })->name('events');
+
+    Route::post('evenements/{card}/recuperer', [AdventController::class, 'claim'])->name('events.claim');
+
     Route::get('profil', [ProfileController::class, 'show'])->name('profil');
     Route::get('profil-edit', [ProfileController::class, 'edit'])->name('profil-edit');
 
@@ -66,8 +93,12 @@ Route::middleware(['auth', 'validator'])->group(function () {
 });
 
 Route::get('galerie', function () {
-    $cards = Card::visibleTo(auth()->user())->displayOrder()->get();
-    return view('galerie', ['cards' => $cards]);
+    $user = auth()->user();
+
+    $cards = Card::withoutEvent()->visibleTo($user)->displayOrder()->get();
+    $noelCards = Card::noel()->visibleTo($user)->orderBy('cards.available_on')->get();
+
+    return view('galerie', ['cards' => $cards, 'noelCards' => $noelCards]);
 })->name('galerie');
 
 Route::get('cartes/{card}/image', function (Card $card) {
