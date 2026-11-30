@@ -38,6 +38,9 @@ class OpenBooster
     {
         return DB::transaction(function () use ($user) {
 
+            $owned = $user->cards()->pluck('cards.id')->all();
+            $drawn = [];
+
             if ($user->last_booster_at) {
                 $fin = $user->last_booster_at->copy()->addHours(config('booster.cooldown_hours'));
 
@@ -48,13 +51,23 @@ class OpenBooster
 
             $cards = collect();
             for ($i = 0; $i < config('booster.size'); $i++) {
-                $card = $this->pickCard($user, $this->pickRarity())
-                    ?? $this->pickCard($user, 'common');
+                for ($j = 0; $j <= config('booster.reroll_duplicates'); $j++) {
+                    $card = $this->pickCard($user, $this->pickRarity())
+                        ?? $this->pickCard($user, 'common');
+
+                    if (!$card) {
+                        break;
+                    }
+                    if (! in_array($card->id, $owned) && ! in_array($card->id, $drawn)) {
+                        break;
+                    }
+                }
 
                 if ($card) {
-                    $owned = $user->cards()->find($card->id);
-                    if ($owned) {
-                        $user->cards()->updateExistingPivot($card->id, ['quantity' => $owned->pivot->quantity + 1]);
+                    $drawn[] = $card->id;
+                    $existing = $user->cards()->find($card->id);
+                    if ($existing) {
+                        $user->cards()->updateExistingPivot($card->id, ['quantity' => $existing->pivot->quantity + 1]);
                     } else {
                         $user->cards()->attach($card->id, ['quantity' => 1]);
                     }

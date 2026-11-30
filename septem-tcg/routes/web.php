@@ -1,7 +1,10 @@
 <?php
 
 use App\Actions\OpenBooster;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ValidatorController;
 use App\Models\Card;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,17 +16,21 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
-});
 
-Route::get('en-attente', function () {
-    if (auth()->user()->isMember()) {
-        return redirect()->route('booster');
-    }
+    Route::get('collection', function () {
+        $user = auth()->user();
 
-    return view('pending');
-})->middleware('auth')->name('pending');
+        $slots = Card::visibleTo($user)
+            ->leftJoin('user_cards', function ($join) use ($user) {
+                $join->on('cards.id', '=', 'user_cards.card_id')
+                    ->where('user_cards.user_id', $user->id);
+            })
+            ->select('cards.*', 'user_cards.quantity')
+            ->displayOrder()
+            ->get();
 
-Route::middleware(['auth', 'member'])->group(function () {
+        return view('collection', ['slots' => $slots]);
+    })->name('collection');
 
     Route::get('booster', function () {
         return view('booster', [
@@ -44,25 +51,22 @@ Route::middleware(['auth', 'member'])->group(function () {
         ]);
     });
 
-    Route::get('collection', function () {
-        $user = auth()->user();
+    Route::get('profil', [ProfileController::class, 'show'])->name('profil');
+    Route::get('profil-edit', [ProfileController::class, 'edit'])->name('profil-edit');
 
-        $slots = Card::visibleTo($user)
-            ->leftJoin('user_cards', function ($join) use ($user) {
-                $join->on('cards.id', '=', 'user_cards.card_id')
-                    ->where('user_cards.user_id', $user->id);
-            })
-            ->select('cards.*', 'user_cards.quantity')
-            ->orderBy('cards.number')
-            ->get();
+    Route::delete('profil', [ProfileController::class, 'destroy'])->name('profil.destroy');
 
-        return view('collection', ['slots' => $slots]);
-    })->name('collection');
+    Route::put('profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::put('profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
+});
+
+Route::middleware(['auth', 'validator'])->group(function () {
+    Route::get('validator/dashboard', [ValidatorController::class, 'dashboard'])->name('validator.dashboard');
+    Route::post('validator/users/{user}/role', [ValidatorController::class, 'updateRole'])->name('validator.users.role');
 });
 
 Route::get('galerie', function () {
-    $cards = Card::visibleTo(null)->orderBy('number')->get();
-
+    $cards = Card::visibleTo(auth()->user())->displayOrder()->get();
     return view('galerie', ['cards' => $cards]);
 })->name('galerie');
 
