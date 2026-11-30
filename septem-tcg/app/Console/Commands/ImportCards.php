@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Signature('cards:import')]
 #[Description('Importe les nouvelles cartes des dossiers de stockage, sans toucher aux existantes')]
@@ -23,10 +24,11 @@ class ImportCards extends Command
             'ultimate' => 'unique',
         ];
 
-        $prefixOf = fn ($file) => \Normalizer::normalize(
-            mb_strtolower(explode(' (', pathinfo($file, PATHINFO_FILENAME))[0]),
-            \Normalizer::FORM_C
-        );
+        $prefixOf = fn ($file) => Str::ascii(preg_replace(
+            '/\p{Mn}+/u',
+            '',
+            mb_strtolower(explode(' (', pathinfo($file, PATHINFO_FILENAME))[0])
+        ));
 
         $order = array_keys($rarities);
 
