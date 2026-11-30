@@ -20,11 +20,11 @@ class AdventController extends Controller
             404
         );
 
-        if ($user->cards()->where('cards.id', $card->id)->exists()) {
+        $changes = $user->cards()->syncWithoutDetaching([$card->id => ['quantity' => 1]]);
+
+        if (empty($changes['attached'])) {
             return redirect()->route('events')->with('status', 'Tu as déjà récupéré cette carte.');
         }
-
-        $user->cards()->attach($card->id, ['quantity' => 1]);
 
         return redirect()->route('events')->with('claimed', $card->id);
     }

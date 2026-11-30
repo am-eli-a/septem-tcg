@@ -88,7 +88,7 @@
                             <button type="submit"
                                 @class([
                                     'aspect-[1240/1754] w-full rounded-xl text-center content-center font-bold cursor-pointer',
-                                    'bg-gold text-ink' => $isToday,
+                                    'bg-noel text-ink' => $isToday,
                                 ])>
                                 <span class="block font-display text-4xl">{{ $label }}</span>
                                 <span class="block text-xs uppercase tracking-widest">{{ $isToday ? "Aujourd'hui" : 'À rattraper' }}</span>

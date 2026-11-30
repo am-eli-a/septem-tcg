@@ -9,12 +9,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 #[Signature('cards:renumber')]
-#[Description('Renumérote les cartes dans l\'ordre d\'affichage (persos puis membres, par rareté)')]
+#[Description('Renumérote les cartes dans l\'ordre d\'affichage (hors événements)')]
 class RenumberCards extends Command
 {
-    protected $signature = 'cards:renumber';
-    protected $description = 'Renumérote les cartes selon l\'ordre d\'affichage (hors événements)';
-
     public function handle(): int
     {
         DB::transaction(function () {

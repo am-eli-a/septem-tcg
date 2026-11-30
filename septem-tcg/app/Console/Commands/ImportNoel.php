@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Card;
+use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -17,8 +18,8 @@ class ImportNoel extends Command
         $disk = Storage::disk('local');
         $count = 0;
 
-        $uploader = \App\Models\User::where('role', 'dev')->value('id')
-            ?? \App\Models\User::value('id');
+        $uploader = User::where('role', 'dev')->value('id')
+            ?? User::value('id');
 
         foreach ($disk->allFiles('noel') as $file) {
             if (! preg_match('/^(\d{1,2})(?!\d)/', pathinfo($file, PATHINFO_FILENAME), $m)) {
@@ -33,6 +34,11 @@ class ImportNoel extends Command
             }
 
             if (Card::where('path', $file)->exists()) {
+                continue;
+            }
+
+            if (Card::noel()->whereDate('available_on', Carbon::create(2026, 12, $day))->exists()) {
+                $this->warn("Jour $day déjà importé, ignoré : $file");
                 continue;
             }
 
