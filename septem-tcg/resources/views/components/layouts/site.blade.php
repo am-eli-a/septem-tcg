@@ -15,7 +15,7 @@
     <nav class="relative w-full max-w-300 mx-auto px-4 md:px-12 py-4 flex items-center justify-between">
 
         <a href="{{ route('home') }}" class="shrink-0">
-            <img src="{{ asset('storage/logo/Logo_FNpng.png') }}" alt="Septem TCG" class="h-12 md:h-20">
+            <img src="{{ asset('storage/logo/Logo_FNpng.png') }}" alt="Septem TCG" class="h-12 md:h-16 lg:h-20">
         </a>
 
         <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"
@@ -25,7 +25,7 @@
             </svg>
         </button>
 
-        <div id="menu" class="flex max-md:hidden flex-col gap-4 absolute top-full inset-x-0 z-50 bg-ink border-b border-white/10 px-4 py-5 md:static md:flex-row md:items-center md:gap-10 md:p-0 md:border-0 md:bg-transparent">
+        <div id="menu" class="flex max-md:hidden whitespace-nowrap flex-col gap-4 absolute top-full inset-x-0 z-50 bg-ink border-b border-white/10 px-4 py-5 md:static md:flex-row md:items-center md:gap-6 lg:gap-10 md:p-0 md:border-0 md:bg-transparent">
 
             @guest
                 <a href="{{ route('galerie') }}">Galerie</a>
@@ -34,21 +34,31 @@
             @endguest
 
             @auth
-                    <a href="{{ route('booster') }}">Booster</a>
-                    <a href="{{ route('collection') }}">Ma collection</a>
-                    <a href="{{ route('galerie') }}">Galerie</a>
+                <a href="{{ route('booster') }}">Booster</a>
+                <a href="{{ route('collection') }}">Ma collection</a>
 
-                    @if (auth()->user()->canValidate())
-                        <a href="{{ route('validator.dashboard') }}">Dashboard</a>
-                    @endif
+                @if (auth()->user()->isMember() || auth()->user()->canValidate())
+                    <a href="{{ route('events') }}">Événements</a>
+                @endif
 
-                    <a href="{{ route('profil') }}">Mon profil</a>
+                <a href="{{ route('galerie') }}">Galerie</a>
 
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit">Me déconnecter</button>
-                    </form>
-                @endauth
+                @if (auth()->user()->canValidate())
+                    <a href="{{ route('validator.dashboard') }}">Dashboard</a>
+                @endif
+
+                <details class="relative">
+                    <summary class="cursor-pointer list-none">Mon compte</summary>
+                    <div class="mt-3 flex flex-col gap-3 md:absolute md:right-0 md:z-50 md:min-w-48 md:rounded-xl md:border md:border-white/10 md:bg-ink md:p-4">
+                        <a href="{{ route('profil') }}">Mon profil</a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit">Me déconnecter</button>
+                        </form>
+                    </div>
+                </details>
+            @endauth
         </div>
     </nav>
 </header>
@@ -62,7 +72,7 @@
             md:flex-row md:justify-between md:text-left">
         <img src="{{ asset('storage/logo/Logo_FNpng.png') }}" alt="logo Septem24" class="h-20 w-auto">
         <p class="text-muted">Un projet de l'association Septem 24<br>
-        Amelia DEV</p>
+            Amelia DEV</p>
     </div>
 </footer>
 

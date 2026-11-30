@@ -80,4 +80,10 @@
             @endif
         </div>
     @endisset
+
+    @if (auth()->user()->isMember() || auth()->user()->canValidate())
+        <p class="mt-12 text-center">
+            <a href="{{ route('events') }}" class="text-gold font-bold">Voir les événements en cours →</a>
+        </p>
+    @endif
 </x-layouts.site>

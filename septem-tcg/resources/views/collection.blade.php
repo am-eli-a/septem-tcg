@@ -14,7 +14,7 @@
             @php
                 $owned = $slots->whereNotNull('quantity')->count();
                 $collection = $slots->count();
-                $pct = round($owned/$collection * 100);
+                $pct = $collection ? round($owned / $collection * 100) : 0;
             @endphp
             <div class="flex items-center gap-3 h-2.5 rounded-full bg-[#1E211E] overflow-hidden">
                 <div class="h-full rounded-full bg-gold" style="width: {{ $pct }}%"></div>

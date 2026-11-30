@@ -27,7 +27,8 @@ class OpenBooster
 
     private function pickCard(User $user, string $rarity): ?Card
     {
-        return Card::visibleTo($user)
+        return Card::withoutEvent()
+            ->visibleTo($user)
             ->where('status', 'approved')
             ->where('rarity', $rarity)
             ->inRandomOrder()
