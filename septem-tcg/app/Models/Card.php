@@ -16,6 +16,19 @@ class Card extends Model
         return $this->belongsToMany(User::class, 'user_cards', 'card_id', 'user_id')->withPivot('quantity');
     }
 
+    public function scopeDisplayOrder($query)
+    {
+        return $query
+            ->orderByRaw("case when cards.type = 'member' then 1 else 0 end")
+            ->orderByRaw("case cards.rarity
+            when 'common' then 0
+            when 'rare' then 1
+            when 'epic' then 2
+            when 'legendary' then 3
+            else 4 end")
+            ->orderBy('cards.number');
+    }
+
     public function scopeVisibleTo($query, ?User $user)
     {
         if ($user?->isValidator() || $user?->isDev()) {
