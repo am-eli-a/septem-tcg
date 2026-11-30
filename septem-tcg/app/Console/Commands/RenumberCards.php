@@ -9,21 +9,23 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 #[Signature('cards:renumber')]
-#[Description('Renumérote les cartes dans l\'ordre d\'affichage (persos puis membres, par rareté)')]
+#[Description('Renumérote les cartes dans l\'ordre d\'affichage (hors événements)')]
 class RenumberCards extends Command
 {
-    public function handle()
+    public function handle(): int
     {
         DB::transaction(function () {
-            $ids = Card::displayOrder()->pluck('id');
+            $ids = Card::withoutEvent()->displayOrder()->pluck('id');
 
-            Card::query()->increment('number', 100000);
+            Card::withoutEvent()->increment('number', 100000);
 
             foreach ($ids as $i => $id) {
                 Card::whereKey($id)->update(['number' => $i + 1]);
             }
         });
 
-        $this->info(Card::count() . ' carte(s) renumérotée(s)');
+        $this->info(Card::withoutEvent()->count().' carte(s) renumérotée(s)');
+
+        return self::SUCCESS;
     }
 }
