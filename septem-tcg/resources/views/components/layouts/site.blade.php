@@ -37,13 +37,18 @@
                     <a href="{{ route('booster') }}">Booster</a>
                     <a href="{{ route('collection') }}">Ma collection</a>
                     <a href="{{ route('galerie') }}">Galerie</a>
+
+                    @if (auth()->user()->canValidate())
+                        <a href="{{ route('validator.dashboard') }}">Dashboard</a>
+                    @endif
+
                     <a href="{{ route('profil') }}">Mon profil</a>
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit">Me déconnecter</button>
-                </form>
-            @endauth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit">Me déconnecter</button>
+                    </form>
+                @endauth
         </div>
     </nav>
 </header>

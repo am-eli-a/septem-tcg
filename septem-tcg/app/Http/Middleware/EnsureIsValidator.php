@@ -15,7 +15,7 @@ class EnsureIsValidator
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->isValidator() && ! $request->user()?->isDev()) {
+        if (! $request->user()?->canValidate()) {
             return redirect()->route('profil');
         }
 

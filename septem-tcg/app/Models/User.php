@@ -80,6 +80,11 @@ class User extends Authenticatable implements PasskeyUser
         return $this->role === 'dev';
     }
 
+    public function canValidate(): bool
+    {
+        return in_array($this->role, ['validator', 'dev']);
+    }
+
     public function nextBoosterAt(): ?\Carbon\CarbonInterface
     {
         if (! $this->last_booster_at) {
