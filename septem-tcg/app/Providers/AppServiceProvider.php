@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
             ? Password::min(8)
                 ->mixedCase()
                 ->letters()
-                ->uncompromised()
+                ->uncompromised(4)
             : null,
         );
     }

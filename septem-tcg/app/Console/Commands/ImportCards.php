@@ -20,7 +20,7 @@ class ImportCards extends Command
             'commun' => 'common',
             'rare' => 'rare',
             'epic' => 'epic',
-            'légendaire' => 'legendary',
+            'legendaire' => 'legendary',
             'ultimate' => 'unique',
         ];
 
