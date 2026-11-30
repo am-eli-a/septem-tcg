@@ -7,11 +7,14 @@
     </div>
 
     <div class="flex flex-wrap justify-center gap-6 mb-10 md:gap-10 mt-10">
-        <div class="bg-card p-6 rounded-2xl flex-1 basis-[260px] max-w-sm">
-            <h3 class="text-xl my-4">Boosters en attente</h3>
-            <p class="font-display text-4xl md:text-6xl leading-none text-gold">X</p>
-            <a href="{{ route('booster') }}" class="font-bold text-gold">Ouvrir un booster</a>
-        </div>
+        {{--
+            <div class="bg-card p-6 rounded-2xl flex-1 basis-[260px] max-w-sm">
+                <h3 class="text-xl my-4">Boosters en attente</h3>
+                <p class="font-display text-4xl md:text-6xl leading-none text-gold">X</p>
+                <a href="{{ route('booster') }}" class="font-bold text-gold">Ouvrir un booster</a>
+            </div>
+        --}}
+
 
         <div class="bg-card p-6 rounded-2xl flex-1 basis-[260px] max-w-sm">
             <h3 class="text-xl my-4">Prochain booster gratuit</h3>
@@ -22,7 +25,7 @@
                     Booster disponible maintenant
                 @endif
             </p>
-            <p class="font-bold">X timeboosts disponibles</p>
+            {{--<p class="font-bold">X timeboosts disponibles</p>--}}
         </div>
     </div>
 
