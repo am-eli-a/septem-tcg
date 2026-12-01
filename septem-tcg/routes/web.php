@@ -93,19 +93,16 @@ Route::middleware(['auth', 'validator'])->group(function () {
 });
 
 Route::get('galerie', function () {
-    $user = auth()->user();
+    $cards = Card::withoutEvent()->visibleTo(auth()->user())->displayOrder()->get();
 
-    $cards = Card::withoutEvent()->visibleTo($user)->displayOrder()->get();
-    $noelCards = Card::noel()->visibleTo($user)->orderBy('cards.available_on')->get();
-
-    return view('galerie', ['cards' => $cards, 'noelCards' => $noelCards]);
+    return view('galerie', ['cards' => $cards]);
 })->name('galerie');
 
 Route::get('cartes/{card}/image', function (Card $card) {
     abort_unless(Card::visibleTo(auth()->user())->whereKey($card->id)->exists(), 404);
 
     return Storage::disk($card->visibility === 'public' ? 'public' : 'local')
-        ->response($card->path);
+        ->response($card->path, null, ['Cache-Control' => 'private, max-age=604800']);
 })->name('cards.image');
 
 require __DIR__.'/settings.php';
