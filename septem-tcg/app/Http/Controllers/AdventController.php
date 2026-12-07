@@ -16,7 +16,8 @@ class AdventController extends Controller
         abort_unless(
             $card->event
             && $card->available_on
-            && $card->available_on->isSameDay(today()),
+            && $card->available_on->lte(today())
+            && $card->available_on->gte(today()->subDay()),
             404
         );
 

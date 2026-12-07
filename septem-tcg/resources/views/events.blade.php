@@ -72,7 +72,8 @@
                         $isOwned = in_array($card->id, $ownedIds);
                         $locked = $card->available_on?->gt($today);
                         $isToday = $card->available_on?->isSameDay($today);
-                        $claimable = $isToday;
+                        $isYesterday = $card->available_on?->isSameDay($today->copy()->subDay());
+                        $claimable = $isToday || $isYesterday;
                     @endphp
 
                     @if ($isOwned)
@@ -89,9 +90,10 @@
                                 @class([
                                     'aspect-[1240/1754] w-full rounded-xl text-center content-center font-bold cursor-pointer',
                                     'bg-noel text-ink' => $isToday,
+                                    'border-2 border-dashed border-gold text-gold bg-card' => ! $isToday,
                                 ])>
                                 <span class="block font-display text-4xl">{{ $label }}</span>
-                                <span class="block text-xs uppercase tracking-widest">{{ $isToday ? "Aujourd'hui" : 'À rattraper' }}</span>
+                                <span class="block text-xs uppercase tracking-widest">{{ $isToday ? "Aujourd'hui" : 'Dernier jour' }}</span>
                             </button>
                         </form>
                     @else
