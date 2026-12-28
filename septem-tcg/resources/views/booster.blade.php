@@ -73,7 +73,7 @@
         </div>
     @else
         <div class="mt-10 flex flex-col items-center gap-9">
-            <img src="{{ asset('storage/layouts/sleeve.png') }}" alt="Pochette de booster"
+            <img src="{{ asset('storage/layouts/sleeve.png') }}?v=2" alt="Pochette de booster"
                 @class(['w-70 h-auto rounded-lg', 'opacity-50' => $stock < 1])>
 
             @if ($stock < 1)
