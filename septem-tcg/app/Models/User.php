@@ -45,6 +45,7 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'last_booster_at' => 'datetime',
+            'booster_stock_at' => 'datetime',
         ];
     }
 
@@ -85,14 +86,48 @@ class User extends Authenticatable implements PasskeyUser
         return in_array($this->role, ['validator', 'dev']);
     }
 
+    public function refreshBoosterStock(): void
+    {
+        $max = config('booster.stock_max');
+        $periode = config('booster.cooldown_hours') * 3600;
+
+        if (! $this->booster_stock_at) {
+            $this->forceFill([
+                'booster_stock' => max($this->booster_stock, 1),
+                'booster_stock_at' => now(),
+            ])->save();
+            return;
+        }
+
+        if ($this->booster_stock >= $max) {
+            $this->forceFill(['booster_stock_at' => now()])->save();
+            return;
+        }
+
+        $periodes = intdiv(now()->timestamp - $this->booster_stock_at->timestamp, $periode);
+
+        if ($periodes < 1) {
+            return;
+        }
+
+        $stock = $this->booster_stock + min($periodes, $max - $this->booster_stock);
+
+        $this->forceFill([
+            'booster_stock' => $stock,
+            'booster_stock_at' => $stock >= $max
+                ? now()
+                : $this->booster_stock_at->copy()->addSeconds($periodes * $periode),
+        ])->save();
+    }
+
     public function nextBoosterAt(): ?\Carbon\CarbonInterface
     {
-        if (! $this->last_booster_at) {
+        if ($this->booster_stock >= config('booster.stock_max')) {
             return null;
         }
 
-        $fin = $this->last_booster_at->copy()->addHours(config('booster.cooldown_hours'));
-
-        return $fin->isFuture() ? $fin : null;
+        return ($this->booster_stock_at ?? now())
+            ->copy()
+            ->addHours(config('booster.cooldown_hours'));
     }
 }

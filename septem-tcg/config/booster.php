@@ -10,5 +10,6 @@ return [
     ],
     'size' => 5,
     'cooldown_hours' => 5,
-    'reroll_duplicates' => 1
+    'reroll_duplicates' => 1,
+    'stock_max'=>3,
 ];

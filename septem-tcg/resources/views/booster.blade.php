@@ -13,11 +13,12 @@
         </div>
 
         <p class="inline-flex items-center gap-2 rounded-full bg-card border border-white/10 px-4 py-2 font-medium">
-            <span @class(['w-2.5 h-2.5 rounded-full', 'bg-gray-400' => $next, 'bg-green-400' => ! $next])></span>
+            <span @class(['w-2.5 h-2.5 rounded-full', 'bg-gray-400' => $stock < 1, 'bg-green-400' => $stock >= 1])></span>
+            {{ $stock }}/{{ $stockMax }} {{ $stock > 1 ? 'boosters' : 'booster' }}
             @if ($next)
-                Prochain booster : {{ $next->diffForHumans() }}
+                · prochain {{ $next->diffForHumans() }}
             @else
-                Booster disponible maintenant
+                · stock plein
             @endif
         </p>
     </div>
@@ -52,6 +53,15 @@
         </div>
 
         <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+            @if ($stock > 0)
+                <form method="POST" action="{{ route('booster') }}">
+                    @csrf
+                    <button type="submit"
+                            class="rounded-full border-2 border-gold text-gold px-8 py-3 font-bold cursor-pointer">
+                        Ouvrir un autre booster
+                    </button>
+                </form>
+            @endif
             <button type="button" id="reveal-all"
                     class="rounded-full border-2 border-white/30 px-8 py-3 font-bold cursor-pointer hover:border-gold">
                 Tout révéler
@@ -64,9 +74,9 @@
     @else
         <div class="mt-10 flex flex-col items-center gap-9">
             <img src="{{ asset('storage/layouts/sleeve.png') }}" alt="Pochette de booster"
-                @class(['w-70 h-auto rounded-lg', 'opacity-50' => $next])>
+                @class(['w-70 h-auto rounded-lg', 'opacity-50' => $stock < 1])>
 
-            @if ($next)
+            @if ($stock < 1)
                 <button disabled class="rounded-full bg-gold text-ink font-bold px-10 py-4 opacity-50">
                     Ouvrir mon booster
                 </button>
