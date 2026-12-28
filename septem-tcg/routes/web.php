@@ -50,21 +50,30 @@ Route::middleware(['auth'])->group(function () use ($eventsData) {
     })->name('collection');
 
     Route::get('booster', function () {
+        $user = auth()->user();
+        $user->refreshBoosterStock();
+
         return view('booster', [
-            'next' => auth()->user()->nextBoosterAt(),
+            'stock' => $user->booster_stock,
+            'stockMax' => config('booster.stock_max'),
+            'next' => $user->nextBoosterAt(),
         ]);
     })->name('booster');
 
     Route::post('booster', function () {
+        $user = auth()->user();
+
         try {
-            $cards = (new OpenBooster)->handle(auth()->user());
+            $cards = (new OpenBooster)->handle($user);
         } catch (\RuntimeException $e) {
             return back()->withErrors(['booster' => $e->getMessage()]);
         }
 
         return view('booster', [
             'cards' => $cards,
-            'next' => auth()->user()->nextBoosterAt(),
+            'stock' => $user->booster_stock,
+            'stockMax' => config('booster.stock_max'),
+            'next' => $user->nextBoosterAt(),
         ]);
     });
 

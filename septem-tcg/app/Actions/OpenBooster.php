@@ -2,8 +2,8 @@
 
 namespace App\Actions;
 
-use App\Models\User;
 use App\Models\Card;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -39,16 +39,28 @@ class OpenBooster
     {
         return DB::transaction(function () use ($user) {
 
+            // Verrou : deux ouvertures simultanées ne peuvent pas consommer le même booster
+            $locked = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $locked->refreshBoosterStock();
+
+            if ($locked->booster_stock < 1) {
+                $next = $locked->nextBoosterAt();
+
+                throw new \RuntimeException(
+                    $next ? 'Prochain booster ' . $next->diffForHumans() : 'Aucun booster disponible.'
+                );
+            }
+
+            // Stock plein avant l'ouverture : le timer repart maintenant
+            $wasFull = $locked->booster_stock >= config('booster.stock_max');
+
+            $locked->forceFill([
+                'booster_stock' => $locked->booster_stock - 1,
+                'booster_stock_at' => $wasFull ? now() : $locked->booster_stock_at,
+            ])->save();
+
             $owned = $user->cards()->pluck('cards.id')->all();
             $drawn = [];
-
-            if ($user->last_booster_at) {
-                $fin = $user->last_booster_at->copy()->addHours(config('booster.cooldown_hours'));
-
-                if ($fin->isFuture()) {
-                    throw new \RuntimeException('Prochain booster ' . $fin->diffForHumans());
-                }
-            }
 
             $cards = collect();
             for ($i = 0; $i < config('booster.size'); $i++) {
@@ -76,7 +88,7 @@ class OpenBooster
                 }
             }
 
-            $user->forceFill(['last_booster_at' => now()])->save();
+            $user->refresh();
 
             return $cards;
         });
