@@ -9,7 +9,7 @@ class ValidatorController extends Controller
 {
     public function dashboard(Request $request)
     {
-        $users = User::latest()->get();
+        $users = User::latest()->paginate(12)->withQueryString();
 
         $results = null;
         if ($request->filled('q')) {

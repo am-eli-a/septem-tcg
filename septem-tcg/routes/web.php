@@ -4,6 +4,7 @@ use App\Actions\OpenBooster;
 use App\Http\Controllers\AdventController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ValidatorController;
+use App\Http\Controllers\BoosterGiftController;
 use App\Models\Card;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +77,8 @@ Route::middleware(['auth'])->group(function () use ($eventsData) {
             'next' => $user->nextBoosterAt(),
         ]);
     });
+
+    Route::post('validator/boosters/donner', [BoosterGiftController::class, 'store'])->name('validator.boosters.gift');
 
     Route::get('evenements', function () use ($eventsData) {
         $user = auth()->user();
